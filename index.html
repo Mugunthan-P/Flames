@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FLAMES Calculator</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="card">
+    <h1>FLAMES Relationship Checker</h1>
+    <p>Type two names and click "Calculate" to see your FLAMES result.</p>
+    <form id="flamesForm">
+      <label for="name1">Your Name</label>
+      <input id="name1" type="text" placeholder="e.g., John" required />
+
+      <label for="name2">Partner Name</label>
+      <input id="name2" type="text" placeholder="e.g., Jane" required />
+
+      <button type="submit">Calculate</button>
+    </form>
+    <div id="result" class="result">Enter names and calculate.</div>
+  </div>
+
+  <script>
+    function computeFlames(name1, name2) {
+      const s1 = name1.replace(/\s+/g, "").toLowerCase();
+      const s2 = name2.replace(/\s+/g, "").toLowerCase();
+      const freq = new Array(26).fill(0);
+      for (const c of s1) {
+        if (/[a-z]/.test(c)) freq[c.charCodeAt(0) - 97]++;
+      }
+      for (const c of s2) {
+        if (/[a-z]/.test(c)) freq[c.charCodeAt(0) - 97]--;
+      }
+      let unmatched = 0;
+      for (const f of freq) unmatched += Math.abs(f);
+
+      let flames = "FLAMES".split("");
+      const resultMap = {
+        F: "Friends",
+        L: "Lovers",
+        A: "Affectionate",
+        M: "Marriage",
+        E: "Enemies",
+        S: "Siblings"
+      };
+
+      let idx = 0;
+      while (flames.length > 1) {
+        idx = (idx + unmatched - 1) % flames.length;
+        flames.splice(idx, 1);
+      }
+      return resultMap[flames[0]];
+    }
+
+    const form = document.getElementById("flamesForm");
+    const result = document.getElementById("result");
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const n1 = document.getElementById("name1").value.trim();
+      const n2 = document.getElementById("name2").value.trim();
+      if (!n1 || !n2) {
+        result.textContent = "Please enter both names.";
+        return;
+      }
+      const relation = computeFlames(n1, n2);
+      result.textContent = `FLAMES result: ${relation}`;
+    });
+  </script>
+</body>
+</html>
